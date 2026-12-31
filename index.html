@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mi primer fetch</title>
+</head>
+<body>
+  <h1>Buscar Pokémon</h1>
+  <input id="nombre" type="text" placeholder="pikachu">
+  <button id="buscar">Buscar</button>
+  <div id="resultado"></div>
+
+  <script>
+    const boton = document.getElementById("buscar");
+    const entrada = document.getElementById("nombre");
+    const resultado = document.getElementById("resultado");
+
+    async function buscarPokemon() {
+      const nombre = entrada.value.toLowerCase().trim();
+      resultado.textContent = "Cargando...";
+
+      try {
+        // 1. La petición: fetch va a buscar a la dirección (endpoint)
+        const respuesta = await fetch(`https://pokeapi.co/api/v2/pokemon/${nombre}`);
+
+        // 2. Revisar que no haya error (por ejemplo, un nombre que no existe)
+        if (!respuesta.ok) {
+          throw new Error("No se encontró ese Pokémon");
+        }
+
+        // 3. Convertir el JSON en un objeto de JavaScript
+        const datos = await respuesta.json();
+        console.log(datos); // míralo en la consola (F12)
+
+        // 4. Usar los datos
+        resultado.innerHTML = `
+          <h2>${datos.name}</h2>
+          <img src="${datos.sprites.front_default}" alt="${datos.name}">
+          <p>Altura: ${datos.height}</p>
+          <p>Peso: ${datos.weight}</p>
+          <p>Tipo: ${datos.types[0].type.name}</p>
+        `;
+      } catch (error) {
+        resultado.textContent = error.message;
+      }
+    }
+
+    boton.addEventListener("click", buscarPokemon);
+  </script>
+</body>
+</html>
